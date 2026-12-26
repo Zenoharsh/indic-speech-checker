@@ -30,6 +30,7 @@ def normalise(text):
     text = unicodedata.normalize("NFD", text.lower())
     text = text.replace("\u093c", "")  # nukta: ज़ and ज
     text = text.replace("\u0901", "\u0902")  # chandrabindu and anusvara: पाँच and पांच
+    text = text.replace("छः", "छह")  # two spellings of six
     # Keep letters, vowel signs and digits. Drop spaces, punctuation and joiners.
     return "".join(c for c in text if unicodedata.category(c)[0] in "LMN")
 
