@@ -51,6 +51,10 @@ pip install pytest httpx
 python -m pytest
 ```
 
+## Put it online
+
+Import the repository at [vercel.com/new](https://vercel.com/new) and add `SARVAM_API_KEY` as an environment variable. No other settings are needed.
+
 ## Privacy
 
 Recordings go to Sarvam AI to be turned into text. This app doesn't store them. The learner's book and word list stay in their browser.

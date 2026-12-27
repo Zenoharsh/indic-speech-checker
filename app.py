@@ -245,5 +245,5 @@ def next_reading(body: Next):
 
 
 public = Path(__file__).parent / "public"
-if public.is_dir():  # Vercel serves this folder itself
+if public.is_dir() and not os.environ.get("VERCEL"):  # Vercel serves this folder itself
     app.mount("/", StaticFiles(directory=public, html=True))
