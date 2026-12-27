@@ -1,0 +1,125 @@
+@font-face { font-family: Mukta; font-weight: 500; font-display: swap; src: url(fonts/mukta-devanagari-500.woff2); unicode-range: U+0900-097F, U+200C-200D, U+20B9, U+25CC; }
+@font-face { font-family: Mukta; font-weight: 500; font-display: swap; src: url(fonts/mukta-latin-500.woff2); unicode-range: U+0000-00FF, U+2000-200B, U+200E-206F; }
+@font-face { font-family: Mukta; font-weight: 700; font-display: swap; src: url(fonts/mukta-devanagari-700.woff2); unicode-range: U+0900-097F, U+200C-200D, U+20B9, U+25CC; }
+@font-face { font-family: Mukta; font-weight: 700; font-display: swap; src: url(fonts/mukta-latin-700.woff2); unicode-range: U+0000-00FF, U+2000-200B, U+200E-206F; }
+@font-face { font-family: Mukta; font-weight: 800; font-display: swap; src: url(fonts/mukta-devanagari-800.woff2); unicode-range: U+0900-097F, U+200C-200D, U+20B9, U+25CC; }
+@font-face { font-family: Mukta; font-weight: 800; font-display: swap; src: url(fonts/mukta-latin-800.woff2); unicode-range: U+0000-00FF, U+2000-200B, U+200E-206F; }
+
+:root {
+  --ink: #101d4a;
+  --slate: #17307a;
+  --slate-deep: #102460;
+  --rule: #b9d2f3;
+  --margin: #e5484d;
+  --go: #ffb81c;
+  --right: #0b7a4b;
+  --missed: #b4231f;
+  --line: clamp(5rem, 19vw, 7.5rem);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--slate);
+  color: #fff;
+  font: 500 1.125rem/1.5 Mukta, "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 160ms var(--ease-out);
+}
+button:active { transform: scale(0.97); }
+:focus-visible { outline: 3px solid var(--go); outline-offset: 3px; border-radius: 0.5rem; }
+svg { width: 1.75rem; height: 1.75rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+header { display: flex; align-items: center; gap: 1rem; padding: 0.75rem clamp(1rem, 4vw, 2rem); }
+.name { font-weight: 800; font-size: 1.5rem; margin-right: auto; }
+.languages { display: flex; background: var(--slate-deep); border-radius: 0.75rem; padding: 0.25rem; }
+.languages button { padding: 0.375rem 0.75rem; min-height: 2.5rem; border-radius: 0.5rem; }
+.languages button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 700; }
+.book-button { display: flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; font-weight: 700; }
+
+main { flex: 1; width: 100%; max-width: 60rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2rem) 1.5rem; display: flex; flex-direction: column; }
+
+.prompt { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0; text-align: left; font-weight: 700; font-size: clamp(1.25rem, 5vw, 1.75rem); line-height: 1.35; }
+.prompt svg { color: var(--go); width: 2.25rem; height: 2.25rem; }
+
+/* A school copybook page: blue rules and a red margin. */
+.page {
+  flex: 1;
+  min-height: calc(var(--line) * 2 + 1rem);
+  color: var(--ink);
+  border-radius: 0.5rem;
+  padding: 0 1rem 1rem clamp(2.25rem, 9vw, 4.5rem);
+  background:
+    linear-gradient(90deg, transparent calc(clamp(2.25rem, 9vw, 4.5rem) - 0.9rem), var(--margin) 0 calc(clamp(2.25rem, 9vw, 4.5rem) - 0.775rem), transparent 0),
+    repeating-linear-gradient(#fff 0 calc(var(--line) - 2px), var(--rule) 0 var(--line));
+}
+.words { display: flex; flex-wrap: wrap; column-gap: clamp(0.5rem, 3vw, 1.25rem); }
+.word {
+  height: var(--line);
+  padding: 0 0.25rem;
+  font-weight: 700;
+  font-size: clamp(2.25rem, 10vw, 4rem);
+  line-height: calc(var(--line) * 1.12);
+  border-radius: 0.5rem;
+  transition: transform 160ms var(--ease-out), background-color 150ms ease, color 150ms ease;
+}
+.word.speaking { background: var(--go); }
+.word.right { color: var(--right); }
+.word.missed { color: var(--missed); text-decoration: underline wavy 3px; text-underline-offset: 0.3em; }
+
+.actions { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; padding-top: 1.25rem; }
+.side { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3.5rem; padding: 0.5rem 0.75rem; border-radius: 0.875rem; background: var(--slate-deep); font-weight: 700; line-height: 1.25; }
+#again { justify-self: end; grid-column: 1; }
+#listen { justify-self: start; grid-column: 3; }
+
+.main { grid-column: 2; position: relative; width: 6rem; height: 6rem; border-radius: 50%; background: var(--go); color: var(--ink); display: grid; place-items: center; }
+.main:focus-visible { border-radius: 50%; }
+.main .icon { display: none; width: 2.75rem; height: 2.75rem; position: relative; }
+.main[data-icon="start"] .start, .main[data-icon="mic"] .mic, .main[data-icon="stop"] .stop, .main[data-icon="next"] .next, .main[data-icon="wait"] .wait { display: block; }
+.main .start, .main .stop { fill: currentColor; }
+.main[data-icon="stop"] { background: var(--margin); color: #fff; }
+.main[data-icon="wait"] { background: #fff; cursor: default; }
+.main .wait { animation: turn 700ms linear infinite; }
+.ring { position: absolute; inset: 0; border-radius: 50%; background: var(--margin); opacity: 0; }
+.main[data-icon="stop"] .ring { opacity: 0.35; }
+.main-label { text-align: center; font-weight: 700; min-height: 1.75rem; padding-top: 0.5rem; }
+@keyframes turn { to { transform: rotate(1turn); } }
+
+.book-bar { display: flex; justify-content: space-between; padding: 0.75rem 0; }
+#pages { display: grid; gap: 1rem; }
+.sheet { flex: none; }
+.sheet .word { font-size: clamp(1.75rem, 8vw, 3rem); }
+
+.helper { max-width: 60rem; width: 100%; margin: 0 auto; padding: 0.75rem clamp(1rem, 4vw, 2rem) 1.25rem; font-size: 1rem; }
+.helper summary { cursor: pointer; }
+.helper p { max-width: 65ch; padding-top: 0.5rem; }
+
+@media (max-width: 30rem) {
+  .actions { gap: 0.75rem; }
+  .actions .side { flex-direction: column; gap: 0.125rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:active { transform: none; }
+  .main .wait { animation-duration: 2s; }
+}
+
+@media print {
+  header, .helper, .book-bar { display: none; }
+  body { background: #fff; }
+  #pages { display: block; }
+  .sheet { break-inside: avoid; margin-bottom: 1rem; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

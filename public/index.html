@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>अपने शब्द | Apne Shabd</title>
+<meta name="description" content="Adults learn to read from sentences they have spoken themselves, in Hindi and Marathi.">
+<meta name="theme-color" content="#17307a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2317307a'/><text x='16' y='24' font-size='20' text-anchor='middle' fill='%23ffb81c'>अ</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <p class="name">अपने शब्द</p>
+  <div class="languages" role="group" aria-label="Language">
+    <button type="button" data-language="hi-IN" lang="hi">हिंदी</button>
+    <button type="button" data-language="mr-IN" lang="mr">मराठी</button>
+  </div>
+  <button type="button" class="book-button" id="open-book" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2Zm0 0v14"/></svg>
+    <span id="book-count"></span>
+  </button>
+</header>
+
+<main id="lesson">
+  <button type="button" class="prompt" id="prompt">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12-1a5 5 0 0 1 0 8m2.5-10.500a9 9 0 0 1 0 13"/></svg>
+    <span id="prompt-text" aria-live="polite"></span>
+  </button>
+
+  <section class="page" id="page"><div class="words" id="words"></div></section>
+
+  <div class="actions">
+    <button type="button" class="side" id="again" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.500 10a8 8 0 1 1-.5 4"/></svg><span></span></button>
+    <button type="button" class="main" id="main">
+      <span class="ring" id="ring"></span>
+      <svg class="icon start" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500Z"/></svg>
+      <svg class="icon mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm-6.500 8a6.500 6.500 0 0 0 13 0M12 17.500V21"/></svg>
+      <svg class="icon stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7Z"/></svg>
+      <svg class="icon next" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+      <svg class="icon wait" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
+    </button>
+    <button type="button" class="side" id="listen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12-1a5 5 0 0 1 0 8"/></svg><span></span></button>
+  </div>
+  <p class="main-label" id="main-label"></p>
+</main>
+
+<main id="book" hidden>
+  <div class="book-bar">
+    <button type="button" class="side" id="close-book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"/></svg><span></span></button>
+    <button type="button" class="side" id="print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7Z"/></svg><span></span></button>
+  </div>
+  <div id="pages"></div>
+</main>
+
+<details class="helper">
+  <summary>For helpers and visitors</summary>
+  <p>Apne Shabd helps adults who can't read yet. They say a sentence about their day, see it written, hear it, and read it back. Then they read a new sentence made from the words they know, which they can't do from memory. Tap any word to hear it.</p>
+  <p>Recordings go to Sarvam AI to be turned into text, and this site doesn't keep them. The book is saved only on this device.</p>
+</details>
+<script src="app.js"></script>
+</body>
+</html>
