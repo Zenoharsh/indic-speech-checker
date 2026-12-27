@@ -229,7 +229,7 @@ PROMPT = """Write 4 different short {language} sentences for an adult who is lea
 Each must be something a person would really say, and must be grammatical.
 Use only words from this list, exactly as they are written: {words}
 Each sentence may add at most one very common word that is not in the list.
-{practice}Use 3 to 7 words, in Devanagari. Don't repeat this sentence: {current}
+{practice}Use 3 to 7 words, in Devanagari. Each must say something different from this sentence, not a shorter version of it: {current}
 Reply with one sentence per line and nothing else."""
 
 
@@ -254,6 +254,12 @@ def new_sentence(body: Next):
         return None
     current = " ".join(body.words)
     missed = {normalise(w) for w in body.practice}
+
+    def worth(words):
+        """Has a missed word, then has a word that isn't in the sentence they just read."""
+        letters = {normalise(w) for w in words}
+        return bool(letters & missed), bool(letters - {normalise(w) for w in body.words})
+
     practice = f"Each sentence must use one of these words: {', '.join(body.practice)}\n" if missed else ""
     prompt = PROMPT.format(
         language=LANGUAGE_NAMES[body.language], words=", ".join(known), practice=practice, current=current
@@ -264,10 +270,12 @@ def new_sentence(body: Next):
         reply = sarvam().chat.completions(
             model=CHAT_MODEL, messages=[{"role": "user", "content": prompt}], temperature=0.8, max_tokens=300
         )
-        for words in sentences_that_fit(reply.choices[0].message.content or "", known, current):
-            if not missed or missed & {normalise(w) for w in words}:
-                return words
-            spare = spare or words
+        fitting = list(sentences_that_fit(reply.choices[0].message.content or "", known, current))
+        if fitting:
+            best = max(fitting, key=worth)
+            if not missed or worth(best)[0]:
+                return best
+            spare = spare or best
     return spare
 
 

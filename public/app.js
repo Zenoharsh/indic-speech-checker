@@ -187,6 +187,11 @@ function setPrompt(words) {
 
 const sayPrompt = () => speak(promptText, [], guideLanguage());
 
+// Fetch what the app will say next while the learner is busy, so it answers without a long silence.
+function getReady(...keys) {
+  keys.forEach((key) => clip(text()[key], false, guideLanguage()).catch(console.error));
+}
+
 async function guide(key) {
   setPrompt(text()[key]);
   return sayPrompt();
@@ -394,9 +399,8 @@ async function dictate() {
   setBusy(true);
   const { words } = await post("/api/dictate", upload(audio));
   state = { step: "read", words, own: words, tries: 0, listening: true };
+  clip(words.join(" "), words.length > 1, store.language).catch(console.error); // loads while the app introduces it
   showWords();
-  setPrompt(text().listen);
-  await clip(words.join(" "), words.length > 1, store.language);
   setBusy(false);
   await readTogether("listen", "read");
 }
@@ -655,7 +659,9 @@ function restart() {
   state = { step: "say", words: [], tries: 0 };
   showWords();
   showButtons();
-  return guide("say");
+  const speech = guide("say");
+  getReady("listen", "read", "well", "sentence");
+  return speech;
 }
 
 function showBookCount() {
@@ -782,3 +788,4 @@ document.querySelectorAll("[data-language]").forEach((button) => {
 
 setLanguage(store.language);
 showWords();
+getReady("say");

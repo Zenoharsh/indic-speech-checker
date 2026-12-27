@@ -110,6 +110,12 @@ def test_next_shuffles_when_no_sentence_passes(use):
     assert reply["words"] != LINE.split() and sorted(reply["words"]) == sorted(LINE.split())
 
 
+def test_next_prefers_more_than_a_shorter_copy(use):
+    use(sentences=["मैंने आज पराठे बनाए\nमैंने आज गरम पराठे बनाए"])
+    reply = web.post("/api/next", json={"words": LINE.split()}).json()
+    assert reply["words"] == "मैंने आज गरम पराठे बनाए".split()
+
+
 def test_daily_limit(use, monkeypatch):
     use(heard=[LINE, LINE])
     monkeypatch.setattr(server, "daily", server.DailyLimit(1))
