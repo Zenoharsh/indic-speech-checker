@@ -28,6 +28,14 @@ def test_joined_words_and_spelling_variants_count():
     assert all(check_reading(["पाँच", "बज", "गए"], "पांच बजगए"))
 
 
+def test_one_wrong_consonant_is_a_mistake():
+    assert check_reading(["पानी", "दो"], "पाली दो") == [False, True]
+
+
+def test_small_vowel_differences_count_as_right():
+    assert all(check_reading(["वे", "गए", "माझं"], "वे गये माझे"))
+
+
 def test_repeating_a_word_is_not_a_mistake():
     assert all(check_reading(LINE, "आज आज मैंने आलू के पराठे बनाए"))
 

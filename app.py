@@ -8,6 +8,7 @@ import os
 import random
 import re
 import threading
+import time
 import wave
 from datetime import date
 from functools import lru_cache
@@ -32,9 +33,13 @@ CHAT_MODEL = "sarvam-105b-conversations"
 TRANSLATE_MODEL = "mayura:v1"
 TTS_MODEL = "bulbul:v3"
 TTS_SPEAKER = "priya"
+LEARNER_SPEAKER = "shubh"  # plays the learner in the sample lesson
 DAILY_LIMIT = int(os.environ.get("DAILY_LIMIT") or 1500)
 MAX_AUDIO_BYTES = 2_000_000
 MAX_WORDS = 14
+MAX_PHOTO_BYTES = 4_000_000  # Vercel accepts requests of up to 4.5 MB
+PHOTO_WORDS = 7
+PHOTO_WAIT = 40  # seconds to wait for Document AI
 
 Language = Literal["hi-IN", "mr-IN"]
 LANGUAGE_NAMES = {"hi-IN": "Hindi", "mr-IN": "Marathi"}
@@ -103,7 +108,8 @@ def hear(upload: UploadFile, language):
         raise HTTPException(413, "too_long")
     # Browsers send "audio/webm;codecs=opus". Saaras needs only the first part.
     content_type = (upload.content_type or "audio/webm").split(";")[0]
-    name = "speech.mp4" if "mp4" in content_type else "speech.webm"
+    kind = next((k for k in ("mp4", "wav") if k in content_type), "webm")
+    name = f"speech.{kind}"
     reply = transcribe(name, audio, content_type, language)
     return in_devanagari(reply.transcript.strip(), language)
 
@@ -166,10 +172,14 @@ def word_timings(words, wav, language):
 
 
 @lru_cache(maxsize=300)
-def spoken(text, language, timed):
+def spoken(text, language, timed, learner):
     daily.spend()
     reply = sarvam().text_to_speech.convert(
-        text=text, language_code=language, model=TTS_MODEL, speaker=TTS_SPEAKER, pace=0.8
+        text=text,
+        language_code=language,
+        model=TTS_MODEL,
+        speaker=LEARNER_SPEAKER if learner else TTS_SPEAKER,
+        pace=1.0 if learner else 0.8,
     )
     timings = word_timings(split_words(text), base64.b64decode(reply.audios[0]), language) if timed else []
     return {"audio": reply.audios[0], "timings": timings}
@@ -179,13 +189,14 @@ class Speak(BaseModel):
     text: str = Field(min_length=1, max_length=300)
     language: Language = "hi-IN"
     timed: bool = False
+    learner: bool = False
 
 
 @app.post("/api/speak")
 def speak(body: Speak):
     if not normalise(body.text):
         raise HTTPException(422, "bad_words")
-    return spoken(body.text, body.language, body.timed)
+    return spoken(body.text, body.language, body.timed, body.learner)
 
 
 class Meaning(BaseModel):
@@ -210,40 +221,54 @@ def meaning(body: Meaning):
 class Next(BaseModel):
     words: list[str] = Field(min_length=1, max_length=MAX_WORDS)
     known: list[str] = Field(default=[], max_length=300)
+    practice: list[str] = Field(default=[], max_length=3)  # words the learner has missed
     language: Language = "hi-IN"
 
 
-PROMPT = """Write one short, natural {language} sentence for an adult who is learning to read.
-Use only words from this list: {words}
-You may add at most one very common word that is not in the list.
-Use 3 to 7 words, in Devanagari. It must be grammatical and must not repeat this sentence: {current}
-Reply with the sentence only."""
+PROMPT = """Write 4 different short {language} sentences for an adult who is learning to read.
+Each must be something a person would really say, and must be grammatical.
+Use only words from this list, exactly as they are written: {words}
+Each sentence may add at most one very common word that is not in the list.
+{practice}Use 3 to 7 words, in Devanagari. Don't repeat this sentence: {current}
+Reply with one sentence per line and nothing else."""
+
+
+def sentences_that_fit(text, known, current):
+    """The sentences in a reply that this learner can read, as lists of words."""
+    for line in text.splitlines():
+        line = re.sub(r"^[\d\s.)*-]+", "", line)  # "1. " or "- "
+        words = split_words(line)
+        if (
+            3 <= len(words) <= 8
+            and not re.search("[a-zA-Z0-9]", line)
+            and normalise(line) != normalise(current)
+            and uses_known_words(line, known)
+        ):
+            yield words
 
 
 def new_sentence(body: Next):
-    """A fresh sentence from words the learner can read, or None if none passes our check."""
-    known = list(dict.fromkeys(body.known + body.words))
+    """A fresh sentence the learner can read, with a missed word in it if possible."""
+    known = list(dict.fromkeys(body.known + body.words + body.practice))
     if len(known) < 6:
         return None
     current = " ".join(body.words)
+    missed = {normalise(w) for w in body.practice}
+    practice = f"Each sentence must use one of these words: {', '.join(body.practice)}\n" if missed else ""
     prompt = PROMPT.format(
-        language=LANGUAGE_NAMES[body.language], words=", ".join(known), current=current
+        language=LANGUAGE_NAMES[body.language], words=", ".join(known), practice=practice, current=current
     )
-    for _ in range(3):
+    spare = None
+    for _ in range(2):
         daily.spend()
         reply = sarvam().chat.completions(
-            model=CHAT_MODEL, messages=[{"role": "user", "content": prompt}], temperature=0.8, max_tokens=80
+            model=CHAT_MODEL, messages=[{"role": "user", "content": prompt}], temperature=0.8, max_tokens=300
         )
-        sentence = (reply.choices[0].message.content or "").strip()
-        words = split_words(sentence)
-        if (
-            3 <= len(words) <= 8
-            and not re.search("[a-zA-Z0-9]", sentence)
-            and normalise(sentence) != normalise(current)
-            and uses_known_words(sentence, known)
-        ):
-            return words
-    return None
+        for words in sentences_that_fit(reply.choices[0].message.content or "", known, current):
+            if not missed or missed & {normalise(w) for w in words}:
+                return words
+            spare = spare or words
+    return spare
 
 
 @app.post("/api/next")
@@ -256,12 +281,59 @@ def next_reading(body: Next):
         words = None
     if words:
         return {"kind": "sentence", "words": words}
-    shuffled = body.words[:]
+    shuffled = list(dict.fromkeys(body.words + body.practice))[:MAX_WORDS]
     for _ in range(10):
         random.shuffle(shuffled)
         if shuffled != body.words:
             break
     return {"kind": "shuffled", "words": shuffled}
+
+
+def words_on_page(results):
+    """The first few words in Devanagari, stopping at the end of a line."""
+    chosen = []
+    pages = [page for document in results.documents for page in document.pages or []]
+    for page in pages:
+        for block in sorted(page.blocks or [], key=lambda b: b.reading_order or 0):
+            # Pictures come back as a written description, which isn't on the sign.
+            if re.search("image|photo|chart|diagram", (block.layout_tag or "").lower()):
+                continue
+            text = re.sub(r"<br\s*/?>|</(?:tr|td|th|p)>", "\n", block.text or "")
+            text = re.sub(r"<[^>]+>|!\[[^\]]*\]\([^)]*\)", " ", text)
+            for line in re.split(r"[\n।]", text):
+                # Numbers are left out: they can be said in several ways, so reading them can't be checked.
+                words = [w for w in split_words(line) if re.fullmatch("[\u0900-\u0963\u0971-\u097f\u200c\u200d-]+", w)]
+                if chosen and len(chosen) + len(words) > PHOTO_WORDS:
+                    return chosen
+                chosen += words[:PHOTO_WORDS]
+    return chosen
+
+
+@app.post("/api/photo")
+def photo(image: UploadFile = File(), language: Language = Form("hi-IN")):
+    """Read a photo of a sign with Document AI, so the learner can learn its words."""
+    picture = image.file.read(MAX_PHOTO_BYTES + 1)
+    if len(picture) > MAX_PHOTO_BYTES or not picture.startswith(b"\xff\xd8"):  # JPEG
+        raise HTTPException(422, "bad_photo")
+    daily.spend()
+    documents = sarvam().doc_ai
+    job = documents.parse(
+        file=[("photo.jpg", picture, "image/jpeg")], language=language, content_type="mixed", output_format="json"
+    )
+    deadline = time.monotonic() + PHOTO_WAIT
+    status = job.status
+    while status not in ("completed", "partially_completed", "failed", "rejected"):
+        if time.monotonic() > deadline:
+            raise HTTPException(504, "photo_slow")
+        time.sleep(1.5)
+        status = documents.get_status(job_id=job.job_id).status
+    if status in ("failed", "rejected"):
+        log.warning("Document AI job %s", status)
+        raise HTTPException(422, "no_words")
+    words = words_on_page(documents.get_results(job_id=job.job_id))
+    if not words:
+        raise HTTPException(422, "no_words")
+    return {"words": words}
 
 
 public = Path(__file__).parent / "public"

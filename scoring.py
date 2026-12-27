@@ -11,6 +11,7 @@ def normalise(text):
     text = text.replace("\u093c", "")  # nukta: ज़ and ज
     text = text.replace("\u0901", "\u0902")  # chandrabindu and anusvara: पाँच and पांच
     text = text.replace("छः", "छह")  # two spellings of six
+    text = text.replace("ये", "ए").replace("यी", "ई")  # गये and गए, गयी and गई
     return "".join(c for c in text if unicodedata.category(c)[0] in "LMN")
 
 
@@ -21,6 +22,11 @@ def split_words(text):
         marks = "".join(c for c in word if unicodedata.category(c)[0] in "PS")
         words.append(word.strip(marks))
     return [w for w in words if normalise(w)]
+
+
+def is_vowel(letter):
+    """Vowels and vowel signs. Saaras and the learner may spell these differently."""
+    return "\u0904" <= letter <= "\u0914" or unicodedata.category(letter)[0] == "M"
 
 
 def matched_letters(expected, heard):
@@ -46,13 +52,17 @@ def matched_letters(expected, heard):
 
 
 def check_reading(words, heard):
-    """Return one True or False per word. Works even if Saaras joins or splits words."""
+    """Return one True or False per word. Works even if Saaras joins or splits words.
+
+    Every consonant must be heard, so पानी read as पाली is a mistake.
+    """
     letters = [normalise(w) for w in words]
     found = matched_letters("".join(letters), normalise(heard))
     result, start = [], 0
     for word in letters:
         part = found[start : start + len(word)]
-        result.append(sum(part) / len(word) >= READ_WELL)
+        consonants_heard = all(ok or is_vowel(c) for c, ok in zip(word, part))
+        result.append(consonants_heard and sum(part) / len(word) >= READ_WELL)
         start += len(word)
     return result
 

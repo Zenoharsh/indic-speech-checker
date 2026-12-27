@@ -20,11 +20,13 @@ def silence(seconds):
 
 
 class FakeSarvam:
-    def __init__(self, heard=(), sentences=("माँ ने आलू के पराठे बनाए।",)):
+    def __init__(self, heard=(), sentences=("माँ ने आलू के पराठे बनाए।",), sign=(), job="completed"):
         self.heard, self.sentences, self.calls = list(heard), list(sentences), []
         self.speech_to_text = Obj(transcribe=self.transcribe)
         self.text_to_speech = Obj(convert=self.convert)
         self.text = Obj(transliterate=self.transliterate, translate=self.translate)
+        self.sign, self.job = sign, job
+        self.doc_ai = Obj(parse=self.parse, get_status=self.get_status, get_results=self.get_results)
         self.chat = Obj(completions=self.completions)
 
     def transcribe(self, **request):
@@ -44,6 +46,17 @@ class FakeSarvam:
     def translate(self, **request):
         self.calls.append(("translate", request))
         return Obj(translated_text="मुझे चाय पसंद है")
+
+    def parse(self, **request):
+        self.calls.append(("photo", request))
+        return Obj(job_id="job-1", status="pending")
+
+    def get_status(self, job_id):
+        return Obj(status=self.job)
+
+    def get_results(self, job_id):
+        blocks = [Obj(layout_tag=tag, text=text, reading_order=i) for i, (tag, text) in enumerate(self.sign)]
+        return Obj(documents=[Obj(pages=[Obj(blocks=blocks[::-1])])])
 
     def completions(self, **request):
         self.calls.append(("write", request))

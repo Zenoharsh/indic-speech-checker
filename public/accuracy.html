@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accuracy test | Apne Shabd</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><p class="name"><a href="./">अपने शब्द</a></p></header>
+<main class="test">
+  <h1>How well does it check reading?</h1>
+  <p>This test has 20 Hindi sentences. In 10 of them, one word is changed on purpose. The app should mark that word, and no others.</p>
+  <div id="setup" class="choices">
+    <button type="button" class="side" id="person">Read them yourself</button>
+    <button type="button" class="side" id="computer">Use a computer voice</button>
+  </div>
+  <div id="turn" hidden>
+    <p id="count"></p>
+    <p class="say" id="say" lang="hi"></p>
+    <button type="button" class="side" id="record">Start recording</button>
+  </div>
+  <p id="status" role="status"></p>
+  <div id="report" hidden>
+    <pre id="result"></pre>
+    <button type="button" class="side" id="copy">Copy results</button>
+  </div>
+</main>
+<script src="accuracy.js"></script>
+</body>
+</html>
