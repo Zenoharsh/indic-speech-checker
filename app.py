@@ -29,6 +29,7 @@ log = logging.getLogger("apne-shabd")
 
 STT_MODEL = "saaras:v4"
 CHAT_MODEL = "sarvam-105b-conversations"
+TRANSLATE_MODEL = "mayura:v1"
 TTS_MODEL = "bulbul:v3"
 TTS_SPEAKER = "priya"
 DAILY_LIMIT = int(os.environ.get("DAILY_LIMIT") or 1500)
@@ -185,6 +186,25 @@ def speak(body: Speak):
     if not normalise(body.text):
         raise HTTPException(422, "bad_words")
     return spoken(body.text, body.language, body.timed)
+
+
+class Meaning(BaseModel):
+    text: str = Field(min_length=1, max_length=300)
+
+
+@lru_cache(maxsize=300)
+def in_hindi(text):
+    daily.spend()
+    reply = sarvam().text.translate(
+        input=text, source_language_code="mr-IN", target_language_code="hi-IN", model=TRANSLATE_MODEL
+    )
+    return reply.translated_text
+
+
+@app.post("/api/meaning")
+def meaning(body: Meaning):
+    """What a Marathi sentence means, for Hindi speakers who are learning Marathi."""
+    return {"text": in_hindi(body.text)}
 
 
 class Next(BaseModel):

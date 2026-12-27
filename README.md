@@ -14,6 +14,8 @@ India's literacy rate is 81.1% (PLFS 2025), so nearly one person in five still c
 
 The app speaks every instruction, so nobody has to read to use it. Tapping a word says it.
 
+Learners who don't know what to say can start from an example sentence. Hindi speakers can use the same lessons to learn Marathi: they hear a sentence and its Hindi meaning, then read it aloud.
+
 This follows the [Language Experience Approach](https://www.cal.org/caela/esl_resources/digests/LEA.html), an established way to teach adults to read from their own spoken words.
 
 ## How it uses Sarvam
@@ -23,6 +25,7 @@ This follows the [Language Experience Approach](https://www.cal.org/caela/esl_re
 | Saaras v4 (speech to text) | Writes the learner's sentence, hears them read, and times each word for the highlight |
 | Bulbul v3 (text to speech) | Speaks sentences, single words and instructions |
 | Sarvam 105B | Writes a new sentence from the words the learner knows |
+| Mayura (translation) | Gives the Hindi meaning of Marathi examples |
 | Transliteration | Puts English words such as "meeting" into Devanagari |
 
 The code checks every sentence from Sarvam 105B before showing it: at most one word may be new. If three attempts fail, the learner gets their own words in a different order.

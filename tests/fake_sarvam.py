@@ -24,7 +24,7 @@ class FakeSarvam:
         self.heard, self.sentences, self.calls = list(heard), list(sentences), []
         self.speech_to_text = Obj(transcribe=self.transcribe)
         self.text_to_speech = Obj(convert=self.convert)
-        self.text = Obj(transliterate=self.transliterate)
+        self.text = Obj(transliterate=self.transliterate, translate=self.translate)
         self.chat = Obj(completions=self.completions)
 
     def transcribe(self, **request):
@@ -40,6 +40,10 @@ class FakeSarvam:
     def transliterate(self, **request):
         self.calls.append(("script", request))
         return Obj(transliterated_text=request["input"].replace("meeting", "मीटिंग"))
+
+    def translate(self, **request):
+        self.calls.append(("translate", request))
+        return Obj(translated_text="मुझे चाय पसंद है")
 
     def completions(self, **request):
         self.calls.append(("write", request))

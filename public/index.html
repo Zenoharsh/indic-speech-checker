@@ -28,7 +28,9 @@
     <span id="prompt-text" aria-live="polite"></span>
   </button>
 
-  <section class="page" id="page"><div class="words" id="words"></div></section>
+  <section class="page" id="page"><div class="words" id="words"></div>
+    <button type="button" class="meaning" id="meaning" lang="hi" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12-1a5 5 0 0 1 0 8"/></svg><span></span></button>
+  </section>
 
   <div class="actions">
     <button type="button" class="side" id="again" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.500 10a8 8 0 1 1-.5 4"/></svg><span></span></button>
@@ -41,6 +43,7 @@
       <svg class="icon wait" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
     </button>
     <button type="button" class="side" id="listen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12-1a5 5 0 0 1 0 8"/></svg><span></span></button>
+    <button type="button" class="side" id="example" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M8.500 14.500a6 6 0 1 1 7 0c-.6.500-.500 1-.500 1.500H9c0-.500 0-1-.500-1.500Z"/></svg><span></span></button>
   </div>
   <p class="main-label" id="main-label"></p>
 </main>
@@ -56,6 +59,7 @@
 <details class="helper">
   <summary>For helpers and visitors</summary>
   <p>Apne Shabd helps adults who can't read yet. They say a sentence about their day, see it written, hear it, and read it back. Then they read a new sentence made from the words they know, which they can't do from memory. Tap any word to hear it.</p>
+  <p>Hindi speakers can also learn Marathi. Choose मराठी, then मराठी सीखें, to hear example sentences with their Hindi meaning and practise them.</p>
   <p>Recordings go to Sarvam AI to be turned into text, and this site doesn't keep them. The book is saved only on this device.</p>
 </details>
 <script src="app.js"></script>

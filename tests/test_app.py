@@ -59,6 +59,15 @@ def test_speak_is_cached_and_timed(use):
     assert [kind for kind, _ in fake.calls] == ["speak", "hear"]
 
 
+def test_meaning_is_in_hindi_and_cached(use):
+    fake = use()
+    server.in_hindi.cache_clear()
+    for _ in range(2):
+        assert web.post("/api/meaning", json={"text": "मला चहा आवडतो"}).json() == {"text": "मुझे चाय पसंद है"}
+    assert len(fake.calls) == 1
+    assert fake.calls[0][1]["target_language_code"] == "hi-IN"
+
+
 def test_next_uses_a_checked_sentence(use):
     fake = use(sentences=["कल बाज़ार गए थे", "माँ ने आलू के पराठे बनाए।"])
     reply = web.post("/api/next", json={"words": LINE.split(), "known": ["ने"]}).json()
