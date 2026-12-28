@@ -304,7 +304,7 @@ def fit_to_teach(sentences, language):
             "instructions": f"Is sentence s{i} good {name} to teach an adult who is learning to read?",
             "criteria": {
                 "true": f"Correct, natural {name} that makes sense and that people would say",
-                "false": "Has a grammar mistake, makes no sense, or is rude or unsafe",
+                "false": "Is unfinished, has a grammar mistake, makes no sense, or is rude or unsafe",
             },
         }
         for i in range(len(sentences))
@@ -321,6 +321,7 @@ def fit_to_teach(sentences, language):
     except (*UNAVAILABLE, KeyError) as error:
         log.warning("Prism failed: %s", error)
         return sentences
+    log.info("Prism scores: %s", chance)  # for choosing GOOD_ENOUGH
     ranked = sorted(zip(chance, sentences), key=lambda pair: -pair[0])
     return [sentence for sure, sentence in ranked if sure >= GOOD_ENOUGH]
 
@@ -346,7 +347,8 @@ def new_sentence(body: Next):
         fitting = [
             words
             for words in written(prompt, body.language)
-            if normalise(" ".join(words)) != normalise(current) and uses_known_words(" ".join(words), known)
+            # Not the same sentence, or just the start of it.
+            if not normalise(current).startswith(normalise(" ".join(words))) and uses_known_words(" ".join(words), known)
         ]
         fitting = fit_to_teach(fitting, body.language)
         if fitting:
@@ -415,12 +417,13 @@ def read_sign(picture, language):
     return words_on_page(documents.get_results(job_id=job.job_id), language)
 
 
-LOOK = """What is the main everyday thing or place in this photo?
+LOOK = """What is the main everyday thing, animal or place in this photo?
 Reply with its plain English name only, in 1 to 4 words, such as: gas stove
-Reply NONE if nothing is clear, or if the photo mainly shows a person, a medicine, an identity card or a private paper."""
+Reply NONE if nothing is clear, or if the photo mainly shows writing, a sign, a person, a medicine, an identity card or a private paper."""
 
 ABOUT_IT = """Write 4 different short {language} sentences about this thing, for an adult who is learning to read: {thing}
-Each must use the everyday {language} word for it, and be something a person would really say at home.
+Each must use the everyday {language} word for it, and say what it is, what it does or what it is for.
+Don't say anything a photo of it might not show, such as who owns it or that it is broken.
 Use 3 to 6 easy words, in the {script} script, with no numbers and no English letters.
 Reply with one sentence per line and nothing else."""
 

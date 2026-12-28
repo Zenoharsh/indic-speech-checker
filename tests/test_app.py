@@ -105,6 +105,11 @@ def test_next_leaves_out_a_sentence_that_prism_rejects(use):
     assert reply["words"] == "मैंने आज पराठे बनाए".split()
 
 
+def test_next_leaves_out_the_start_of_the_same_sentence(use):
+    use(sentences=["आज मैंने आलू के पराठे\nमैंने आज पराठे बनाए"])
+    assert web.post("/api/next", json={"words": LINE.split()}).json()["words"] == "मैंने आज पराठे बनाए".split()
+
+
 def test_next_works_without_prism(use):
     use(sentences=["मैंने आज पराठे बनाए"], bad=DOWN)
     assert web.post("/api/next", json={"words": LINE.split()}).json()["kind"] == "sentence"
