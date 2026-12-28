@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>अपने शब्द | Apne Shabd</title>
-<meta name="description" content="Adults learn to read from sentences they have spoken themselves, in Hindi and Marathi.">
+<meta name="description" content="Adults learn to read from sentences they have spoken themselves, in 10 Indian languages.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2317307a'/><text x='16' y='24' font-size='20' text-anchor='middle' fill='%23ffb81c'>अ</text></svg>">
 <link rel="stylesheet" href="style.css">
@@ -20,10 +20,7 @@
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.600-5-2-9-2v14c4 0 7 .4 9 2 2-1.600 5-2 9-2V4c-4 0-7 .4-9 2Zm0 0v14"/></svg><span></span></li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.700 5.600 6.300.9-4.500 4.300 1 6.200-5.500-3-5.500 3 1-6.200L3 9.500l6.300-.9Z"/></svg><span></span></li>
     </ol>
-    <div class="languages" id="languages" role="group" aria-label="Language">
-      <button type="button" data-language="hi-IN" lang="hi">हिंदी</button>
-      <button type="button" data-language="mr-IN" lang="mr">मराठी</button>
-    </div>
+    <button type="button" class="language" id="open-languages"><span id="language"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <button type="button" class="round" id="open-book" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.600-5-2-9-2v14c4 0 7 .4 9 2 2-1.600 5-2 9-2V4c-4 0-7 .4-9 2Zm0 0v14"/></svg><span class="badge" id="book-count"></span></button>
   </header>
 
@@ -81,14 +78,20 @@
   </footer>
 </div>
 
+<dialog id="languages" aria-label="Language">
+  <div class="tiles" id="tiles"></div>
+  <button type="button" class="side" id="close-languages" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+</dialog>
+
 <dialog id="about" lang="en" aria-labelledby="about-title">
   <h2 id="about-title">About Apne Shabd</h2>
   <p>Apne Shabd helps adults who can't read yet. They say a sentence about their day, see it written, hear it, and read it back. Then they read a new sentence made from the words they know, which they can't do from memory. Words they miss come back in later sentences until they can read them. Tap any word to hear it.</p>
-  <p>Hindi speakers can also learn Marathi. Choose मराठी, then tap a picture to hear a sentence with its Hindi meaning and practise it.</p>
-  <p>Tap the camera to photograph a shop, bus or street sign and learn its words. Don't photograph medicine labels, IDs or private papers: the app can misread them.</p>
+  <p>It works in Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Odia, Malayalam and Punjabi. Hindi speakers can also learn Marathi: choose मराठी, then tap a picture to hear a sentence with its Hindi meaning and practise it.</p>
+  <p>Tap the camera to photograph a shop, bus or street sign and learn its words. If a photo has no words, the app writes a sentence about what it shows. Don't photograph medicine labels, IDs or private papers: the app can misread them.</p>
   <p>Recordings and photos go to Sarvam AI to be turned into text. This site doesn't keep them, but Sarvam may keep photos for up to 45 days. The book is saved only on this device.</p>
   <form method="dialog"><button class="side">Close</button></form>
 </dialog>
+<script src="languages.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

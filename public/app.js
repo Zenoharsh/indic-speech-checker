@@ -1,78 +1,5 @@
 "use strict";
 
-const SPEECH = {
-  "hi-IN": {
-    say: "आज आपने क्या किया? पीला बटन दबाकर बोलिए, जैसे मैंने चाय बनाई।",
-    example: "यह वाक्य सुनिए।",
-    looking: "फ़ोटो में लिखे शब्द ढूँढ रहे हैं। थोड़ा रुकिए।",
-    photo: "फ़ोटो में ये शब्द हैं। सुनिए।",
-    blank: "फ़ोटो में हिंदी के शब्द नहीं मिले। पास से फिर फ़ोटो लीजिए।",
-    slow: "फ़ोटो पढ़ने में बहुत देर लग रही है। फिर कोशिश कीजिए।",
-    camera: "फ़ोटो",
-    listen: "यह आपकी बात है। सुनिए।",
-    read: "अब आप पढ़िए। पीला बटन दबाइए।",
-    retry: "यह शब्द फिर से सुनिए, और दोबारा पढ़िए।",
-    well: "शाबाश!",
-    sentence: "अब यह नया वाक्य पढ़िए।",
-    shuffled: "अब यही शब्द अलग जगह पर हैं। पढ़िए।",
-    done: "शाबाश! आपने खुद पढ़ा।",
-    learned: (words) => `शाबाश! अब आपको ${words.join(" और ")} पढ़ना आता है।`,
-    steps: ["बोलिए", "सुनिए", "पढ़िए", "नया"],
-    stamp: "शाबाश",
-    practiceTitle: "इन्हें फिर पढ़ना है", knownTitle: "आप ये शब्द पढ़ लेते हैं", pagesTitle: "आपकी किताब", sentencesTitle: "आपकी बातें", practise: "अभ्यास कीजिए",
-    help: "कोई बात नहीं। साथ में सुनते हैं।",
-    silent: "आवाज़ नहीं आई। फिर से बोलिए।",
-    long: "थोड़ी छोटी बात बोलिए।",
-    trouble: "अभी कुछ गड़बड़ है। थोड़ी देर में फिर कोशिश कीजिए।",
-    mic: "माइक चालू कीजिए, फिर दोबारा दबाइए।",
-    start: "शुरू कीजिए", speak: "बोलिए", stop: "हो गया", readNow: "पढ़िए", next: "आगे",
-    again: "फिर से बोलें", own: "अपनी बात बोलें", hear: "फिर सुनें", home: "शुरुआत", back: "वापस", end: "बंद करें", print: "छापें", wait: "रुकिए",
-  },
-  "mr-IN": {
-    say: "आज तुम्ही काय केलं? पिवळं बटण दाबून सांगा, जसं मी चहा केला.",
-    looking: "फोटोमधले शब्द शोधत आहोत. थोडं थांबा.",
-    photo: "फोटोमध्ये हे शब्द आहेत. ऐका.",
-    blank: "फोटोमध्ये मराठी शब्द सापडले नाहीत. जवळून पुन्हा फोटो काढा.",
-    slow: "फोटो वाचायला खूप वेळ लागतोय. पुन्हा प्रयत्न करा.",
-    camera: "फोटो",
-    listen: "ही तुमची गोष्ट आहे. ऐका.",
-    read: "आता तुम्ही वाचा. पिवळं बटण दाबा.",
-    retry: "हा शब्द पुन्हा ऐका, आणि परत वाचा.",
-    well: "शाब्बास!",
-    sentence: "आता हे नवीन वाक्य वाचा.",
-    shuffled: "आता हेच शब्द वेगळ्या जागी आहेत. वाचा.",
-    done: "शाब्बास! तुम्ही स्वतः वाचलं.",
-    learned: (words) => `शाब्बास! आता तुम्हाला ${words.join(" आणि ")} वाचता येतं.`,
-    steps: ["बोला", "ऐका", "वाचा", "नवीन"],
-    stamp: "शाब्बास",
-    practiceTitle: "हे पुन्हा वाचायचे आहेत", knownTitle: "तुम्हाला हे शब्द वाचता येतात", pagesTitle: "तुमचं पुस्तक", sentencesTitle: "तुमच्या गोष्टी", practise: "सराव करा",
-    help: "काही हरकत नाही. सोबत ऐकूया.",
-    silent: "आवाज आला नाही. पुन्हा बोला.",
-    long: "थोडी छोटी गोष्ट सांगा.",
-    trouble: "आत्ता काहीतरी अडचण आहे. थोड्या वेळाने पुन्हा प्रयत्न करा.",
-    mic: "माइक चालू करा, मग पुन्हा दाबा.",
-    start: "सुरू करा", speak: "बोला", stop: "झालं", readNow: "वाचा", next: "पुढे",
-    again: "पुन्हा बोला", own: "तुमची गोष्ट सांगा", hear: "पुन्हा ऐका", home: "सुरुवात", back: "मागे", end: "बंद करा", print: "छापा", wait: "थांबा",
-  },
-};
-// Pictures to tap, for learners who don't know what to say or are new to Marathi.
-// Each has a drawing from pictures.svg, its word, and a sentence to practise.
-const EXAMPLES = {
-  "hi-IN": [
-    ["tea", "चाय", "मुझे चाय पसंद है"], ["house", "घर", "मेरा घर पास में है"],
-    ["water", "पानी", "मुझे पानी दीजिए"], ["market", "बाज़ार", "मुझे बाज़ार जाना है"],
-    ["bus", "बस", "बस कितने बजे आएगी"], ["money", "रुपये", "यह कितने रुपये का है"],
-    ["sun", "गर्मी", "आज बहुत गर्मी है"], ["name", "नाम", "मेरा नाम आशा है"],
-    ["guests", "मेहमान", "आज घर पर मेहमान आए हैं"], ["reading", "पढ़ना", "मुझे पढ़ना सीखना है"],
-  ],
-  "mr-IN": [
-    ["tea", "चहा", "मला चहा आवडतो"], ["house", "घर", "माझं घर जवळ आहे"],
-    ["water", "पाणी", "मला पाणी द्या"], ["market", "बाजार", "मला बाजारात जायचं आहे"],
-    ["bus", "बस", "बस किती वाजता येते"], ["money", "रुपये", "हे किती रुपयांना आहे"],
-    ["sun", "गरम", "आज खूप गरम आहे"], ["name", "नाव", "माझं नाव आशा आहे"],
-    ["guests", "पाहुणे", "आज घरी पाहुणे आले आहेत"], ["reading", "मराठी", "मला मराठी शिकायचं आहे"],
-  ],
-};
 const PICTURES_SHOWN = 3; // the fourth place is for the camera
 const PHOTO_SIZE = 1600; // pixels on the longest side
 const LONGEST_RECORDING = 25000; // Saaras takes clips of up to 30 seconds
@@ -87,9 +14,14 @@ const $ = (id) => document.getElementById(id);
 const player = new Audio();
 const clips = new Map();
 
+// The browser's codes match Sarvam's, except that it calls Odia "or".
+const tag = (language) => language.slice(0, 2).replace("od", "or");
+const phoneLanguage = () =>
+  Object.keys(LANGUAGES).find((language) => tag(language) === navigator.language.slice(0, 2));
+
 const saved = JSON.parse(localStorage.getItem("apne-shabd") || "{}");
 const store = {
-  language: saved.language || "hi-IN",
+  language: saved.language || phoneLanguage() || "hi-IN",
   book: saved.book || [],
   known: saved.known || {}, // language: words read correctly
   practice: saved.practice || {}, // language: { missed word: times read right since }
@@ -109,7 +41,7 @@ let busy = false;
 let turn = 0; // changes whenever speech should stop, so old speech can't continue
 
 // Hindi speakers learning Marathi get their instructions in Hindi.
-const guideLanguage = () => (state.example ? "hi-IN" : store.language);
+const guideLanguage = () => (state.example && store.language === "mr-IN" ? "hi-IN" : store.language);
 const text = () => SPEECH[guideLanguage()];
 
 async function post(path, body) {
@@ -226,7 +158,7 @@ function showPictures() {
       const el = document.createElement("button");
       el.type = "button";
       el.className = "picture";
-      el.lang = store.language.slice(0, 2);
+      el.lang = tag(store.language);
       el.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true"><use href="pictures.svg#${drawing}"/></svg><span>${word}</span>`;
       el.onclick = run(() => example(place));
       return el;
@@ -258,6 +190,18 @@ function showWords(correct = []) {
       return el;
     }),
   );
+  fitWords();
+}
+
+// Some languages build very long words. Shrink the writing until the longest fits the page.
+function fitWords() {
+  const box = $("words");
+  box.style.fontSize = "";
+  const [longest] = wordElements().sort((a, b) => b.offsetWidth - a.offsetWidth);
+  if (!longest || longest.offsetWidth <= box.clientWidth) return;
+  const edges = 2 * parseFloat(getComputedStyle(longest).paddingLeft);
+  const share = (box.clientWidth - edges) / (longest.offsetWidth - edges);
+  box.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(box).fontSize) * share)}px`;
 }
 const wordElements = () => [...document.querySelectorAll("#words .word")];
 
@@ -277,13 +221,14 @@ function showButtons() {
   const reading = state.step === "read" || state.step === "new";
   const canRestart = state.step === "read" || (state.step === "done" && state.example);
   $("home").hidden = $("steps").hidden = home;
-  $("name").hidden = $("languages").hidden = !home;
+  $("name").hidden = $("open-languages").hidden = !home;
   $("home").disabled = busy;
   $("open-book").disabled = busy || !!recording;
   $("photo").hidden = !state.photo;
   if (state.photo) $("photo").src = state.photo;
   $("pictures").hidden = !choosing;
   $("page").hidden = choosing;
+  fitWords(); // the page has no width while it is hidden
   $("visitors").hidden = !home || busy;
   $("extras").hidden = !reading && !canRestart;
   $("extras").classList.toggle("resting", busy || !!recording); // keeps its space, so nothing jumps
@@ -454,13 +399,13 @@ async function readPhoto(file) {
   const form = new FormData();
   form.append("image", image, "photo.jpg");
   form.append("language", store.language);
-  const { words } = await post("/api/photo", form);
+  const { kind, words } = await post("/api/photo", form);
   await clip(words.join(" "), words.length > 1, store.language);
   hush();
   state = { step: "read", words, own: words, tries: 0, listening: true, photo: URL.createObjectURL(image) };
   showWords();
   setBusy(false);
-  await readTogether("photo", "read");
+  await readTogether(kind === "thing" ? "seen" : "photo", "read");
 }
 
 async function readTogether(before, after) {
@@ -708,7 +653,7 @@ function showBook(open) {
     ...store.book.map(({ words, language }) => {
       const sheet = document.createElement("section");
       sheet.className = "page sheet";
-      sheet.lang = language.slice(0, 2);
+      sheet.lang = tag(language);
       const line = document.createElement("div");
       line.className = "words";
       line.append(
@@ -728,10 +673,8 @@ function showBook(open) {
 function setLanguage(language) {
   store.language = language;
   save();
-  document.documentElement.lang = language.slice(0, 2);
-  document.querySelectorAll("[data-language]").forEach((button) => {
-    button.setAttribute("aria-pressed", button.dataset.language === language);
-  });
+  document.documentElement.lang = tag(language);
+  $("language").textContent = LANGUAGES[language][0];
   $("open-book").setAttribute("aria-label", SPEECH[language].pagesTitle);
   setPrompt(SPEECH[language].say);
   showPictures();
@@ -776,15 +719,45 @@ $("open-book").onclick = () => !busy && !recording && showBook(true);
 $("close-book").onclick = () => showBook(false);
 $("practise").onclick = run(practise);
 $("print").onclick = () => window.print();
-document.querySelectorAll("[data-language]").forEach((button) => {
-  button.onclick = () => {
-    if (busy || recording || button.dataset.language === store.language) return;
-    hush();
-    state = { step: "start", words: [], tries: 0 };
-    setLanguage(button.dataset.language);
-    showWords();
-  };
+window.addEventListener("resize", fitWords);
+
+// The languages say their own names in turn, so people who can't read can find theirs.
+async function chooseLanguage() {
+  hush();
+  const tiles = Object.entries(LANGUAGES).map(([language, [name, english]]) => {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "tile";
+    el.lang = tag(language);
+    el.setAttribute("aria-pressed", language === store.language);
+    el.autofocus = language === store.language;
+    el.innerHTML = `${name}<small lang="en">${english}</small>`;
+    el.onclick = run(async () => {
+      $("languages").close();
+      state = { step: "start", words: [], tries: 0 };
+      setLanguage(language);
+      showWords();
+      await sayPrompt();
+    });
+    return [language, name, el];
+  });
+  $("tiles").replaceChildren(...tiles.map(([, , el]) => el));
+  $("languages").showModal();
+  tiles.slice(1, 3).forEach(([language, name]) => clip(name, false, language).catch(console.error));
+  for (const [i, [language, name, el]] of tiles.entries()) {
+    const later = tiles[i + 2];
+    if (later) clip(later[1], false, later[0]).catch(console.error); // so there is no gap between names
+    if (!(await speak(name, [el], language))) return;
+  }
+}
+$("open-languages").onclick = run(async () => {
+  if (!busy && !recording) await chooseLanguage();
 });
+$("close-languages").onclick = () => {
+  hush();
+  $("languages").close();
+};
+$("languages").oncancel = hush; // the phone's back button
 
 setLanguage(store.language);
 showWords();
